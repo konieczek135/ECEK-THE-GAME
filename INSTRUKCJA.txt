@@ -1,0 +1,11 @@
+ECEK: THE GAME - wgrywanie na github.io
+
+1. Rozpakuj ZIP. W srodku sa foldery PACZKA 1-5.
+2. W repozytorium: Add file -> Upload files.
+3. Wejdz do folderu PACZKA 1, zaznacz wszystkie pliki, poczekaj az sie wgraja, Commit changes.
+4. To samo z PACZKA 2, 3, 4 i 5 (kazda osobno). Wgrywaj PLIKI, nie foldery i nie ZIP -
+   wszystkie maja lezec obok siebie w glownym katalogu repozytorium.
+5. Settings -> Pages -> Deploy from a branch, main, / (root) -> Save.
+6. Po paru minutach: https://TWOJ-LOGIN.github.io/NAZWA-REPOZYTORIUM/
+
+PACZKA 5 jest potrzebna tylko do trybu zgodnosci.

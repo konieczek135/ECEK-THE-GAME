@@ -1,0 +1,23 @@
+Fotele i nosze w kabinie (z poprzedniego modelu EC135):
+  "EC 135" – autor GRIP420 (https://sketchfab.com/GRIP420)
+  Źródło: https://sketchfab.com/3d-models/ec-135-ec30f802c6ac43a8843948fbadb674d2
+  Licencja: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  Zmiany: przemalowanie tekstur kadłuba na barwy LPR (SP-HXB), normalizacja skali.
+
+Silnik gry: Godot Engine 4.5 (MIT).
+
+Czcionka wyświetlaczy: B612 Mono (Airbus / Intactile Design), licencja SIL OFL 1.1 – assets/fonts/OFL-B612.txt
+
+Modele pojazdów (przemalowane na barwy polskie, uproszczone siatki):
+  "ALGERIAN AMBULANCE" – autor Belmihoub (https://sketchfab.com/belmihoubm1)
+  Źródło: https://sketchfab.com/3d-models/algerian-ambulance-0a7f16334d4241fcbbde27791a9f4316 – CC-BY-4.0
+  (użyty jako ambulans PRM i radiowóz Policji)
+  "Fire truck_FBX" – autor birdf5994 (https://sketchfab.com/birdf5994)
+  Źródło: https://sketchfab.com/3d-models/fire-truck-fbx-3cd7a01a6c2c4577ab0624f7a797c4bb – CC-BY-4.0
+Dane: OpenStreetMap (ODbL, © współtwórcy OpenStreetMap), GUGiK (ortofotomapa, NMT, BDOT10k, PRG – dane otwarte).
+
+Model smiglowca (assets/ec135n/ec135n.glb)
+  "HELICOPTER" - pranav27, https://sketchfab.com/3d-models/helicopter-c33f1be4708b422e8750d9b1db9894bf
+  Licencja: Creative Commons Attribution 4.0 (CC BY 4.0), http://creativecommons.org/licenses/by/4.0/
+  Zmiany: malowanie "POGOTOWIE LOTNICZE", otwierane drzwi, wnetrze kabiny, uproszczone plozy, usuniete
+  koncowki statecznika, podzial wirnika na osobne lopaty.

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ECEK">
+<meta name="theme-color" content="#090a0c">
+<link rel="apple-touch-icon" href="ikona.png">
+<link rel="icon" href="ikona.png">
+<title>ECEK: THE GAME</title>
+<style>
+@font-face { font-family: Ecek; src: url(font.ttf); }
+html, body { margin: 0; height: 100%; background: #090a0c; color: #f7f7f5; overflow: hidden; position: fixed; inset: 0;
+  font-family: Ecek, "Arial Narrow", sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; display: block; outline: none; touch-action: none; }
+#start { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; padding: 0 9vw; background: #090a0c;
+  background-image: repeating-linear-gradient(110deg, transparent 0 90px, rgba(255,255,255,.02) 90px 130px); transition: opacity .6s; }
+h1 { margin: 0; font-size: clamp(64px, 15vw, 170px); line-height: .85; font-weight: 400; }
+h2 { margin: 6px 0 0; font-size: clamp(22px, 4vw, 44px); color: #ffcc05; font-weight: 400; }
+#opis { margin: 26px 0; font-size: 20px; line-height: 1.35; color: #c9cac9; max-width: 34em; min-height: 2.7em; }
+button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+#graj { align-self: flex-start; background: #ffcc05; color: #0c0d0f; font-size: 40px; padding: 14px 56px; transform: skewX(-11deg); }
+#graj:disabled { background: #54564f; color: #a9aaa6; }
+#pas { height: 14px; max-width: 620px; background: rgba(255,255,255,.12); transform: skewX(-11deg); display: none; overflow: hidden; }
+#pas i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(110deg, #ffcc05 0 40px, #e01a14 40px 62px); }
+#tryb { align-self: flex-start; margin-top: 26px; background: none; color: #a9aaa6; font-size: 17px; padding: 10px 0; text-decoration: underline; }
+#obroc { position: fixed; inset: 0; z-index: 9; background: #090a0c; display: none; align-items: center; justify-content: center; text-align: center; font-size: 30px; padding: 8vw; }
+@media (orientation: portrait) and (pointer: coarse) { #obroc { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="start">
+  <h1>ECEK</h1><h2>THE GAME</h2>
+  <div id="opis">Pierwsze uruchomienie pobiera ok. <span id="mb"></span> MB. Potem gra startuje z pamięci urządzenia.</div>
+  <button id="graj">GRAJ</button>
+  <div id="pas"><i></i></div>
+  <button id="tryb"></button>
+</div>
+<div id="obroc">Obróć urządzenie poziomo</div>
+<script>
+"use strict";
+const PLIKI = {"gra.pck": {"bajty": 54880636, "gz": 53269344, "czesci": ["gra_pck_1.bin?v=dd113636a4", "gra_pck_2.bin?v=dd113636a4", "gra_pck_3.bin?v=dd113636a4", "gra_pck_4.bin?v=dd113636a4", "gra_pck_5.bin?v=dd113636a4", "gra_pck_6.bin?v=dd113636a4", "gra_pck_7.bin?v=dd113636a4"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=dd113636a4", "gra_wasm_2.bin?v=dd113636a4"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=dd113636a4", "gra_nt_wasm_2.bin?v=dd113636a4"]}};
+const $ = id => document.getElementById(id);
+const pamiec = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const opis = t => { $("opis").textContent = t; };
+
+// ---------- tryb: z wątkami (szybszy) albo zgodności
+let zgodny = pamiec.get("ecek_tryb") === "zgodny";
+if (!zgodny && pamiec.get("ecek_start") === "w toku") {
+  // poprzednie uruchomienie nie doszło do końca – następne w trybie zgodności
+  zgodny = true;
+  pamiec.set("ecek_tryb", "zgodny");
+}
+pamiec.set("ecek_start", "");
+function pokazTryb() {
+  $("tryb").textContent = zgodny ? "Tryb zgodności włączony (wolniejszy) – wróć do zwykłego" : "Gra się nie uruchamia? Włącz tryb zgodności";
+}
+pokazTryb();
+$("mb").textContent = Math.round((PLIKI["gra.pck"].gz + PLIKI["gra.wasm"].gz) / 1e6);
+$("tryb").onclick = () => { zgodny = !zgodny; pamiec.set("ecek_tryb", zgodny ? "zgodny" : ""); pokazTryb(); };
+
+// ---------- serwis: nagłówki potrzebne wątkom (github.io ich nie wysyła) i pamięć plików gry
+const izolacja = (async () => {
+  if (!("serviceWorker" in navigator) || !window.isSecureContext) return false;
+  try {
+    await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    if (!window.crossOriginIsolated && !sessionStorage.getItem("ecek_odswiez")) {
+      sessionStorage.setItem("ecek_odswiez", "1");
+      location.reload();
+      await new Promise(() => {});
+    }
+  } catch (e) { console.warn("Serwis niedostępny:", e); }
+  return window.crossOriginIsolated;
+})();
+
+// ---------- pliki gry są pocięte i spakowane (limit 25 MB na plik przy wgrywaniu na GitHuba)
+const zwyklyFetch = window.fetch.bind(window);
+window.fetch = function (co, opcje) {
+  const url = typeof co === "string" ? co : co.url;
+  const nazwa = url.split("?")[0].split("/").pop();
+  const p = PLIKI[nazwa === "gra.wasm" && window.ecekBezWatkow ? "gra_nt.wasm" : nazwa];
+  if (!p) return zwyklyFetch(co, opcje);
+  let i = 0, czytnik = null;
+  const zrodlo = new ReadableStream({
+    async pull(c) {
+      for (;;) {
+        if (!czytnik) {
+          if (i >= p.czesci.length) { c.close(); return; }
+          const r = await zwyklyFetch(p.czesci[i++]);
+          if (!r.ok) { c.error(new Error("Brak pliku " + p.czesci[i - 1] + " (" + r.status + ")")); return; }
+          czytnik = r.body.getReader();
+        }
+        const { done, value } = await czytnik.read();
+        if (done) { czytnik = null; continue; }
+        c.enqueue(value);
+        return;
+      }
+    }
+  });
+  const typ = nazwa.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
+  return Promise.resolve(new Response(zrodlo.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": typ } }));
+};
+
+// ---------- głos: systemowy, polski
+let glosy = [];
+const wczytajGlosy = () => { if (window.speechSynthesis) glosy = speechSynthesis.getVoices().filter(v => /^pl/i.test(v.lang)); };
+wczytajGlosy();
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = wczytajGlosy;
+window.ecekSay = function (t, tempo, wys) {
+  if (!window.speechSynthesis) return;
+  if (!glosy.length) wczytajGlosy();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = "pl-PL"; u.rate = tempo; u.pitch = wys;
+  if (glosy.length) u.voice = wys > 1.1 ? glosy[0] : glosy[glosy.length - 1];
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+};
+window.ecekReady = function () {
+  pamiec.set("ecek_start", "ok");
+  $("start").style.opacity = 0;
+  setTimeout(() => $("start").remove(), 700);
+};
+
+// ---------- start
+function skrypt(src) {
+  return new Promise((ok, zle) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => zle(new Error("Brak pliku " + src)); document.head.appendChild(s); });
+}
+$("graj").onclick = async () => {
+  $("graj").disabled = true;
+  if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+  const el = document.documentElement;
+  if (el.requestFullscreen && matchMedia("(pointer: coarse)").matches) el.requestFullscreen().catch(() => {});
+  $("graj").style.display = "none"; $("tryb").style.display = "none"; $("pas").style.display = "block";
+  opis("Pobieranie gry…");
+  try {
+    if (!("DecompressionStream" in window)) throw new Error("Ta przeglądarka jest za stara. Na iPadzie potrzebny jest iPadOS 16.4 lub nowszy.");
+    const watki = !zgodny && await izolacja;
+    window.ecekBezWatkow = !watki;
+    pamiec.set("ecek_start", watki ? "w toku" : "");
+    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=dd113636a4");
+    const raz = PLIKI["gra.pck"].bajty + PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty;
+    const engine = new Engine({
+      args: /*ARGS*/new URLSearchParams(location.search).getAll("arg").flatMap(a => ["--", a]).filter((a, i) => a !== "--" || i === 0),
+      canvas: $("canvas"), canvasResizePolicy: 2, executable: "gra", mainPack: "gra.pck", focusCanvas: true, gdextensionLibs: [],
+      ensureCrossOriginIsolationHeaders: false, experimentalVK: false,
+      emscriptenPoolSize: 8, godotPoolSize: 4,
+      fileSizes: { "gra.pck": PLIKI["gra.pck"].bajty, "gra.wasm": PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty },
+    });
+    await engine.startGame({ onProgress(a) {
+      const k = Math.min(a / raz, 1);
+      $("pas").firstElementChild.style.width = (k * 100).toFixed(1) + "%";
+      opis(k < 0.999 ? "Pobieranie gry… " + Math.round(k * 100) + "%" : "Uruchamianie i budowanie Łodzi – to może potrwać minutę.");
+    } });
+    opis("Uruchamianie i budowanie Łodzi – to może potrwać minutę.");
+    setTimeout(() => { if ($("start")) { $("start").style.opacity = 0; setTimeout(() => $("start") && $("start").remove(), 700); } }, 1500);
+  } catch (e) {
+    console.error(e);
+    pamiec.set("ecek_start", "");
+    opis("Nie udało się uruchomić gry. " + (e && e.message ? e.message : e));
+    $("tryb").style.display = ""; $("graj").style.display = ""; $("graj").disabled = false; $("graj").textContent = "SPRÓBUJ PONOWNIE"; $("pas").style.display = "none";
+    $("graj").onclick = () => location.reload();
+  }
+};
+for (const n of ["gesturestart", "gesturechange", "contextmenu", "dblclick"]) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+$("canvas").addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+</script>
+</body>
+</html>
