@@ -43,7 +43,7 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 <div id="obroc">Obróć urządzenie poziomo</div>
 <script>
 "use strict";
-const PLIKI = {"gra.pck": {"bajty": 54880636, "gz": 53269344, "czesci": ["gra_pck_1.bin?v=dd113636a4", "gra_pck_2.bin?v=dd113636a4", "gra_pck_3.bin?v=dd113636a4", "gra_pck_4.bin?v=dd113636a4", "gra_pck_5.bin?v=dd113636a4", "gra_pck_6.bin?v=dd113636a4", "gra_pck_7.bin?v=dd113636a4"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=dd113636a4", "gra_wasm_2.bin?v=dd113636a4"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=dd113636a4", "gra_nt_wasm_2.bin?v=dd113636a4"]}};
+const PLIKI = {"gra.pck": {"bajty": 54887680, "gz": 53275978, "czesci": ["gra_pck_1.bin?v=7e168974f1", "gra_pck_2.bin?v=7e168974f1", "gra_pck_3.bin?v=7e168974f1", "gra_pck_4.bin?v=7e168974f1", "gra_pck_5.bin?v=7e168974f1", "gra_pck_6.bin?v=7e168974f1", "gra_pck_7.bin?v=7e168974f1"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=7e168974f1", "gra_wasm_2.bin?v=7e168974f1"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=7e168974f1", "gra_nt_wasm_2.bin?v=7e168974f1"]}};
 const $ = id => document.getElementById(id);
 const pamiec = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const opis = t => { $("opis").textContent = t; };
@@ -106,6 +106,37 @@ window.fetch = function (co, opcje) {
   return Promise.resolve(new Response(zrodlo.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": typ } }));
 };
 
+// ---------- obraz: najwyżej 1,5 piksela na punkt (Retina kosztuje, a różnicy prawie nie widać)
+const gestosc = Math.min(window.devicePixelRatio || 1, 1.5);
+try { Object.defineProperty(window, "devicePixelRatio", { get: () => gestosc }); } catch (e) {}
+
+// ---------- dźwięk: Safari pozwala go włączyć tylko w chwili dotknięcia i czasem usypia
+const konteksty = [];
+let gotowyKontekst = null;
+const AC = window.AudioContext || window.webkitAudioContext;
+if (AC) {
+  window.AudioContext = class extends AC {
+    constructor(o) {
+      if (gotowyKontekst) { const g = gotowyKontekst; gotowyKontekst = null; return g; }   // ten odblokowany przyciskiem GRAJ
+      super(o);
+      konteksty.push(this);
+    }
+  };
+}
+function obudzDzwiek() {
+  for (const c of konteksty) if (c.state !== "running" && c.state !== "closed") c.resume().catch(() => {});
+}
+for (const n of ["touchend", "pointerup", "mouseup", "click", "keydown"]) window.addEventListener(n, obudzDzwiek, { capture: true, passive: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) obudzDzwiek(); });
+function odblokujDzwiek() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // gra słychać też przy wyciszonym iPadzie
+  if (!AC) return;
+  const c = new window.AudioContext({ sampleRate: 44100 });
+  const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 441, 44100); s.connect(c.destination); s.start();
+  c.resume().catch(() => {});
+  gotowyKontekst = c;
+}
+
 // ---------- głos: systemowy, polski
 let glosy = [];
 const wczytajGlosy = () => { if (window.speechSynthesis) glosy = speechSynthesis.getVoices().filter(v => /^pl/i.test(v.lang)); };
@@ -117,8 +148,10 @@ window.ecekSay = function (t, tempo, wys) {
   const u = new SpeechSynthesisUtterance(t);
   u.lang = "pl-PL"; u.rate = tempo; u.pitch = wys;
   if (glosy.length) u.voice = wys > 1.1 ? glosy[0] : glosy[glosy.length - 1];
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  // Safari gubi wypowiedź zleconą tuż po cancel()
+  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 80); }
+  else speechSynthesis.speak(u);
+  window.ecekMowa = u;      // bez trzymania odwołania Safari potrafi przerwać w połowie
 };
 window.ecekReady = function () {
   pamiec.set("ecek_start", "ok");
@@ -132,6 +165,7 @@ function skrypt(src) {
 }
 $("graj").onclick = async () => {
   $("graj").disabled = true;
+  odblokujDzwiek();
   if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
   const el = document.documentElement;
   if (el.requestFullscreen && matchMedia("(pointer: coarse)").matches) el.requestFullscreen().catch(() => {});
@@ -142,7 +176,7 @@ $("graj").onclick = async () => {
     const watki = !zgodny && await izolacja;
     window.ecekBezWatkow = !watki;
     pamiec.set("ecek_start", watki ? "w toku" : "");
-    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=dd113636a4");
+    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=7e168974f1");
     const raz = PLIKI["gra.pck"].bajty + PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty;
     const engine = new Engine({
       args: /*ARGS*/new URLSearchParams(location.search).getAll("arg").flatMap(a => ["--", a]).filter((a, i) => a !== "--" || i === 0),
