@@ -27,6 +27,8 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 #pas { height: 14px; max-width: 620px; background: rgba(255,255,255,.12); transform: skewX(-11deg); display: none; overflow: hidden; }
 #pas i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(110deg, #ffcc05 0 40px, #e01a14 40px 62px); }
 #tryb { align-self: flex-start; margin-top: 26px; background: none; color: #a9aaa6; font-size: 17px; padding: 10px 0; text-decoration: underline; }
+#sprzet { margin-top: 18px; font-size: 17px; line-height: 1.4; color: #a9aaa6; max-width: 40em; }
+#sprzet b { color: #ffcc05; font-weight: 400; }
 #obroc { position: fixed; inset: 0; z-index: 9; background: #090a0c; display: none; align-items: center; justify-content: center; text-align: center; font-size: 30px; padding: 8vw; }
 @media (orientation: portrait) and (pointer: coarse) { #obroc { display: flex; } }
 </style>
@@ -39,11 +41,12 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
   <button id="graj">GRAJ</button>
   <div id="pas"><i></i></div>
   <button id="tryb"></button>
+  <div id="sprzet"></div>
 </div>
 <div id="obroc">Obróć urządzenie poziomo</div>
 <script>
 "use strict";
-const PLIKI = {"gra.pck": {"bajty": 54887680, "gz": 53275978, "czesci": ["gra_pck_1.bin?v=7e168974f1", "gra_pck_2.bin?v=7e168974f1", "gra_pck_3.bin?v=7e168974f1", "gra_pck_4.bin?v=7e168974f1", "gra_pck_5.bin?v=7e168974f1", "gra_pck_6.bin?v=7e168974f1", "gra_pck_7.bin?v=7e168974f1"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=7e168974f1", "gra_wasm_2.bin?v=7e168974f1"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=7e168974f1", "gra_nt_wasm_2.bin?v=7e168974f1"]}};
+const PLIKI = {"gra.pck": {"bajty": 54899688, "gz": 53287990, "czesci": ["gra_pck_1.bin?v=33b97216a8", "gra_pck_2.bin?v=33b97216a8", "gra_pck_3.bin?v=33b97216a8", "gra_pck_4.bin?v=33b97216a8", "gra_pck_5.bin?v=33b97216a8", "gra_pck_6.bin?v=33b97216a8", "gra_pck_7.bin?v=33b97216a8"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=33b97216a8", "gra_wasm_2.bin?v=33b97216a8"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=33b97216a8", "gra_nt_wasm_2.bin?v=33b97216a8"]}};
 const $ = id => document.getElementById(id);
 const pamiec = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const opis = t => { $("opis").textContent = t; };
@@ -106,36 +109,137 @@ window.fetch = function (co, opcje) {
   return Promise.resolve(new Response(zrodlo.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": typ } }));
 };
 
-// ---------- obraz: najwyżej 1,5 piksela na punkt (Retina kosztuje, a różnicy prawie nie widać)
-const gestosc = Math.min(window.devicePixelRatio || 1, 1.5);
+// ---------- mocniejsza karta w laptopach z dwiema
+const zwyklyKontekst = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (typ, o) {
+  return zwyklyKontekst.call(this, typ, /webgl/.test(typ) ? Object.assign({}, o, { powerPreference: "high-performance" }) : o);
+};
+// ---------- co ogranicza płynność: karta i limit klatek przeglądarki (mierzone na pustej stronie, przed grą)
+(async () => {
+  let karta = "";
+  try {
+    const g = document.createElement("canvas").getContext("webgl2");
+    if (g) {
+      const d = g.getExtension("WEBGL_debug_renderer_info");
+      karta = String(g.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : g.RENDERER)).replace(/^ANGLE \((.*)\)$/, "$1").replace(/ \(0x[0-9A-F]+\)| Direct3D.*$/gi, "");
+      const l = g.getExtension("WEBGL_lose_context"); if (l) l.loseContext();
+    }
+  } catch (e) {}
+  await new Promise(r => setTimeout(r, 1200));
+  const t = [];
+  await new Promise(r => { const f = q => { t.push(q); t.length < 50 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+  const d = t.slice(1).map((q, i) => q - t[i]).sort((a, b) => a - b), hz = Math.round(1000 / d[d.length >> 1]);
+  const el = $("sprzet");
+  if (!el) return;
+  const linia = (tekst, waznie) => { const p = document.createElement(waznie ? "b" : "span"); p.textContent = tekst; el.append(p, document.createElement("br")); };
+  if (karta) linia("Karta: " + karta);
+  linia("Przeglądarka dopuszcza ok. " + hz + " klatek na sekundę.");
+  if (hz < 45) linia("To limit przeglądarki, nie gry. Podłącz ładowarkę albo wyłącz oszczędzanie energii.", true);
+  if (/swiftshader|basic render|llvmpipe|software/i.test(karta)) linia("Gra nie używa karty graficznej. Włącz akcelerację sprzętową w ustawieniach przeglądarki.", true);
+  else if (/intel/i.test(karta) && !/arc/i.test(karta)) linia("Działa zintegrowana karta. Jeśli masz drugą: Windows → System → Ekran → Grafika → przeglądarka → Wysoka wydajność.", true);
+})();
+
+// ---------- obraz: na tablecie najwyżej 1,5 piksela na punkt (Retina kosztuje, a różnicy prawie nie widać)
+const gestosc = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
 try { Object.defineProperty(window, "devicePixelRatio", { get: () => gestosc }); } catch (e) {}
 
-// ---------- dźwięk: Safari pozwala go włączyć tylko w chwili dotknięcia i czasem usypia
-const konteksty = [];
-let gotowyKontekst = null;
+// ---------- dźwięk gry: własny odtwarzacz próbek (window.ecekAudio), sterowany z gry
 const AC = window.AudioContext || window.webkitAudioContext;
-if (AC) {
-  window.AudioContext = class extends AC {
-    constructor(o) {
-      if (gotowyKontekst) { const g = gotowyKontekst; gotowyKontekst = null; return g; }   // ten odblokowany przyciskiem GRAJ
-      super(o);
-      konteksty.push(this);
-    }
-  };
-}
-function obudzDzwiek() {
-  for (const c of konteksty) if (c.state !== "running" && c.state !== "closed") c.resume().catch(() => {});
-}
-for (const n of ["touchend", "pointerup", "mouseup", "click", "keydown"]) window.addEventListener(n, obudzDzwiek, { capture: true, passive: true });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) obudzDzwiek(); });
-function odblokujDzwiek() {
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // gra słychać też przy wyciszonym iPadzie
+const dzwiek = { ctx: null, wyj: null, miernik: null, probki: new Map(), petle: new Map(), czas: -1, stoi: 0, cichy: null };
+function nowyKontekst() {
   if (!AC) return;
-  const c = new window.AudioContext({ sampleRate: 44100 });
-  const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 441, 44100); s.connect(c.destination); s.start();
-  c.resume().catch(() => {});
-  gotowyKontekst = c;
+  try { if (dzwiek.ctx) dzwiek.ctx.close(); } catch (e) {}
+  const c = new AC();
+  const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 6;
+  const g = c.createGain(); g.gain.value = 1.1;
+  const m = c.createAnalyser(); m.fftSize = 2048;
+  g.connect(k); k.connect(m); m.connect(c.destination);
+  dzwiek.ctx = c; dzwiek.wyj = g; dzwiek.miernik = m; dzwiek.petle.clear(); dzwiek.czas = -1; dzwiek.stoi = 0;
 }
+// pusty dźwięk w zwykłym odtwarzaczu: iPad przełącza stronę w tryb „multimedia”, więc gra słychać też przy wyciszonym urządzeniu
+function cichyOdtwarzacz() {
+  const n = 4410, b = new DataView(new ArrayBuffer(44 + n * 2)), t = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+  t(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); t(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 44100, true); b.setUint32(28, 88200, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, "data"); b.setUint32(40, n * 2, true);
+  const a = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" })));
+  a.loop = true; a.setAttribute("playsinline", ""); a.setAttribute("x-webkit-airplay", "deny");
+  return a;
+}
+function odblokujDzwiek() {          // wołane z dotknięcia
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (matchMedia("(pointer: coarse)").matches) {
+    if (!dzwiek.cichy) dzwiek.cichy = cichyOdtwarzacz();
+    if (dzwiek.cichy.paused) dzwiek.cichy.play().catch(() => {});
+  }
+  if (!AC) return;
+  if (!dzwiek.ctx || dzwiek.ctx.state === "closed" || dzwiek.stoi > 6) nowyKontekst();
+  if (dzwiek.ctx.state !== "running") dzwiek.ctx.resume().catch(() => {});
+}
+let gramy = false;
+for (const n of ["touchend", "pointerup", "click", "keydown"]) window.addEventListener(n, () => {
+  if (gramy && (!dzwiek.ctx || dzwiek.ctx.state !== "running" || dzwiek.stoi > 6)) odblokujDzwiek();
+}, { capture: true, passive: true });
+// strażnik: Safari usypia dźwięk po komunikacie głosowym, zmianie karty, telefonie
+setInterval(() => {
+  const c = dzwiek.ctx;
+  if (!gramy || !c || document.hidden) return;
+  if (c.state !== "running") { dzwiek.stoi++; c.resume().catch(() => {}); if (dzwiek.cichy && dzwiek.cichy.paused) dzwiek.cichy.play().catch(() => {}); return; }
+  if (c.currentTime === dzwiek.czas) { if (++dzwiek.stoi === 3) c.suspend().then(() => c.resume()).catch(() => {}); } else dzwiek.stoi = 0;
+  dzwiek.czas = c.currentTime;
+}, 500);
+function bufor(id) {
+  const p = dzwiek.probki.get(id), c = dzwiek.ctx;
+  if (!p || !c) return null;
+  if (p.ctx !== c) { p.buf = c.createBuffer(1, p.pcm.length, p.hz); p.buf.getChannelData(0).set(p.pcm); p.ctx = c; }
+  return p;
+}
+window.ecekAudio = {
+  dodaj(id, b64, hz, petla) {
+    const s = atob(b64), n = s.length >> 1, f = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const v = s.charCodeAt(2 * i) | (s.charCodeAt(2 * i + 1) << 8); f[i] = (v > 32767 ? v - 65536 : v) / 32768; }
+    dzwiek.probki.set(id, { pcm: f, hz, petla });
+  },
+  petla(id, glos, tempo) {
+    const c = dzwiek.ctx; if (!c) return;
+    let q = dzwiek.petle.get(id);
+    if (!q) {
+      if (glos <= 0) return;
+      const p = bufor(id); if (!p) return;
+      const z = c.createBufferSource(), g = c.createGain();
+      z.buffer = p.buf; z.loop = true; g.gain.value = 0; z.connect(g); g.connect(dzwiek.wyj); z.start();
+      dzwiek.petle.set(id, q = { z, g, v: -1, t: -1 });
+    }
+    if (glos <= 0) {                 // niema pętla nie zabiera czasu
+      q.g.gain.setTargetAtTime(0, c.currentTime, 0.05); q.z.stop(c.currentTime + 0.4); dzwiek.petle.delete(id); return;
+    }
+    if (q.v !== glos) { q.g.gain.setTargetAtTime(glos, c.currentTime, 0.05); q.v = glos; }
+    if (q.t !== tempo) { q.z.playbackRate.setTargetAtTime(tempo, c.currentTime, 0.05); q.t = tempo; }
+  },
+  raz(id, glos, tempo) {
+    const c = dzwiek.ctx, p = bufor(id); if (!c || !p) return;
+    const z = c.createBufferSource(), g = c.createGain();
+    z.buffer = p.buf; z.playbackRate.value = tempo; g.gain.value = glos; z.connect(g); g.connect(dzwiek.wyj); z.start();
+  },
+  poziom() {
+    if (!dzwiek.miernik) return 0;
+    const b = new Float32Array(2048); dzwiek.miernik.getFloatTimeDomainData(b);
+    let s = 0; for (const x of b) s += x * x; return Math.sqrt(s / 2048);
+  },
+  stan() {
+    if (!dzwiek.ctx) return "brak";
+    return dzwiek.ctx.state === "running" ? (dzwiek.stoi > 2 ? "stoi" : "działa") : "uśpiony";
+  },
+  test() {
+    gramy = true;
+  odblokujDzwiek();
+    const c = dzwiek.ctx; if (!c) return;
+    [660, 880, 1320].forEach((f, i) => {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.05 + i * 0.22;
+      o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(g); g.connect(dzwiek.wyj); o.start(t); o.stop(t + 0.4);
+    });
+  },
+};
 
 // ---------- głos: systemowy, polski
 let glosy = [];
@@ -176,10 +280,11 @@ $("graj").onclick = async () => {
     const watki = !zgodny && await izolacja;
     window.ecekBezWatkow = !watki;
     pamiec.set("ecek_start", watki ? "w toku" : "");
-    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=7e168974f1");
+    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=33b97216a8");
     const raz = PLIKI["gra.pck"].bajty + PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty;
     const engine = new Engine({
-      args: /*ARGS*/new URLSearchParams(location.search).getAll("arg").flatMap(a => ["--", a]).filter((a, i) => a !== "--" || i === 0),
+      // dźwięk gra strona (ecekAudio); mikser silnika nie jest potrzebny
+      args: (watki ? ["--audio-driver", "Dummy"] : []).concat(new URLSearchParams(location.search).getAll("arg").flatMap(a => ["--", a]).filter((a, i) => a !== "--" || i === 0)),
       canvas: $("canvas"), canvasResizePolicy: 2, executable: "gra", mainPack: "gra.pck", focusCanvas: true, gdextensionLibs: [],
       ensureCrossOriginIsolationHeaders: false, experimentalVK: false,
       emscriptenPoolSize: 8, godotPoolSize: 4,
