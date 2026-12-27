@@ -51,7 +51,7 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 if(window.WebGL2RenderingContext){const o=WebGL2RenderingContext.prototype.texImage2D;WebGL2RenderingContext.prototype.texImage2D=function(...a){if(a.length>=9&&a[6]===0x84F9&&a[7]===0x1405)a[7]=0x84FA;return o.apply(this,a)}}
 
 "use strict";
-const PLIKI = {"gra.pck": {"bajty": 67412584, "gz": 65277854, "czesci": ["gra_pck_1.bin?v=2ea166e80b", "gra_pck_2.bin?v=2ea166e80b", "gra_pck_3.bin?v=2ea166e80b", "gra_pck_4.bin?v=2ea166e80b", "gra_pck_5.bin?v=2ea166e80b", "gra_pck_6.bin?v=2ea166e80b", "gra_pck_7.bin?v=2ea166e80b", "gra_pck_8.bin?v=2ea166e80b", "gra_pck_9.bin?v=2ea166e80b"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=2ea166e80b", "gra_wasm_2.bin?v=2ea166e80b"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=2ea166e80b", "gra_nt_wasm_2.bin?v=2ea166e80b"]}};
+const PLIKI = {"gra.pck": {"bajty": 68213304, "gz": 65832986, "czesci": ["gra_pck_1.bin?v=f4b18be749", "gra_pck_2.bin?v=f4b18be749", "gra_pck_3.bin?v=f4b18be749", "gra_pck_4.bin?v=f4b18be749", "gra_pck_5.bin?v=f4b18be749", "gra_pck_6.bin?v=f4b18be749", "gra_pck_7.bin?v=f4b18be749", "gra_pck_8.bin?v=f4b18be749", "gra_pck_9.bin?v=f4b18be749"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=f4b18be749", "gra_wasm_2.bin?v=f4b18be749"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=f4b18be749", "gra_nt_wasm_2.bin?v=f4b18be749"]}};
 const $ = id => document.getElementById(id);
 const pamiec = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const opis = t => { $("opis").textContent = t; };
@@ -150,7 +150,7 @@ try { Object.defineProperty(window, "devicePixelRatio", { get: () => gestosc });
 
 // ---------- dźwięk gry: własny odtwarzacz próbek (window.ecekAudio), sterowany z gry
 const AC = window.AudioContext || window.webkitAudioContext;
-const dzwiek = { ctx: null, wyj: null, miernik: null, probki: new Map(), petle: new Map(), grupa: new Set(), okno: null, czas: -1, stoi: 0, cichy: null };
+const dzwiek = { ctx: null, wyj: null, miernik: null, probki: new Map(), petle: new Map(), grupa: new Set(), czas: -1, stoi: 0, cichy: null };
 function nowyKontekst() {
   if (!AC) return;
   try { if (dzwiek.ctx) dzwiek.ctx.close(); } catch (e) {}
@@ -159,7 +159,7 @@ function nowyKontekst() {
   const g = c.createGain(); g.gain.value = 1.1;
   const m = c.createAnalyser(); m.fftSize = 2048;
   g.connect(k); k.connect(m); m.connect(c.destination);
-  const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = dzwiek.cut || 15000; f.Q.value = 0.3; f.connect(g); dzwiek.heli = f; dzwiek.ziarna = new Map();
+  const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = dzwiek.cut || 15000; f.Q.value = 0.3; f.connect(g); dzwiek.heli = f; dzwiek.tasmy = new Map();
   dzwiek.ctx = c; dzwiek.wyj = g; dzwiek.miernik = m; dzwiek.petle.clear(); dzwiek.czas = -1; dzwiek.stoi = 0;
 }
 // pusty dźwięk w zwykłym odtwarzaczu: iPad przełącza stronę w tryb „multimedia”, więc gra słychać też przy wyciszonym urządzeniu
@@ -223,19 +223,24 @@ window.ecekAudio = {
   },
   grupa(id) { dzwiek.grupa.add(id); },
   filtr(hz) { dzwiek.cut = hz; if (dzwiek.heli) dzwiek.heli.frequency.setTargetAtTime(hz, dzwiek.ctx.currentTime, 0.12); },
-  // ziarna rozruchu i wyłączania: okno sin², co pół długości, układane z małym wyprzedzeniem
-  ziarno(id, poz, glos, dl) {
+  // rozruch i wyłączanie: ciągłe nagranie, tempo lekko (do 8%) dogania wskaźniki; większy rozjazd = jedno przenikanie
+  tasma(id, cel, glos) {
     const c = dzwiek.ctx, p = bufor(id); if (!c || !p || c.state !== "running") return;
-    if (!dzwiek.okno) { dzwiek.okno = new Float32Array(65); for (let i = 0; i < 65; i++) dzwiek.okno[i] = Math.sin(Math.PI * i / 64) ** 2; }
-    let t = dzwiek.ziarna.get(id) || 0;
-    if (t < c.currentTime + 0.01) t = c.currentTime + 0.01;
-    while (t < c.currentTime + 0.14) {
-      const z = c.createBufferSource(), g = c.createGain();
-      z.buffer = p.buf; g.gain.setValueAtTime(0, t); g.gain.setValueCurveAtTime(dzwiek.okno.map(v => v * glos), t, dl);
-      z.connect(g); g.connect(dzwiek.heli); z.start(t, Math.min(poz + Math.random() * 0.09, p.buf.duration - dl), dl);
-      t += dl / 2;
+    let q = dzwiek.tasmy.get(id); const t = c.currentTime, F = 0.5;
+    const gasnij = v => { v.f.gain.cancelScheduledValues(t); v.f.gain.setTargetAtTime(0, t, F / 4); v.z.stop(t + F * 2); };
+    if (glos <= 0.004) { if (q) { gasnij(q.v); dzwiek.tasmy.delete(id); } return; }
+    if (!q) { const g = c.createGain(); g.gain.value = glos; g.connect(dzwiek.heli); dzwiek.tasmy.set(id, q = { g, v: null, skoki: 0 }); }
+    q.g.gain.setTargetAtTime(glos, t, 0.06);
+    const v = q.v, poz = v ? v.p + (t - v.t) * v.r : 0, roz = cel - poz;
+    if (!v || Math.abs(roz) > 1.8 || poz > p.buf.duration - 0.7) {
+      const od = Math.max(0, Math.min(!v || roz > 0 ? cel : cel - 2.5, p.buf.duration - 3));
+      const z = c.createBufferSource(), f = c.createGain(); z.buffer = p.buf; z.connect(f); f.connect(q.g);
+      if (v) { gasnij(v); q.skoki++; f.gain.setValueAtTime(0, t); f.gain.setTargetAtTime(1, t, F / 4); } else { f.gain.setValueAtTime(0, t); f.gain.linearRampToValueAtTime(1, t + 0.15); }
+      z.start(t, od); q.v = { z, f, p: od, t, r: 1 };
+    } else {
+      const r = 1 + Math.max(-0.08, Math.min(0.08, roz * 0.12));
+      if (Math.abs(r - v.r) > 0.006) { v.p = poz; v.t = t; v.r = r; v.z.playbackRate.setValueAtTime(r, t); }
     }
-    dzwiek.ziarna.set(id, t);
   },
   raz(id, glos, tempo) {
     const c = dzwiek.ctx, p = bufor(id); if (!c || !p) return;
@@ -304,7 +309,7 @@ $("graj").onclick = async () => {
     const watki = !zgodny && await izolacja;
     window.ecekBezWatkow = !watki;
     pamiec.set("ecek_start", watki ? "w toku" : "");
-    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=2ea166e80b");
+    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=f4b18be749");
     const raz = PLIKI["gra.pck"].bajty + PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty;
     const engine = new Engine({
       // dźwięk gra strona (ecekAudio); mikser silnika nie jest potrzebny
