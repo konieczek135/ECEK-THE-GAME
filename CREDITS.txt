@@ -21,3 +21,6 @@ Model smiglowca (assets/ec135n/ec135n.glb)
   Licencja: Creative Commons Attribution 4.0 (CC BY 4.0), http://creativecommons.org/licenses/by/4.0/
   Zmiany: malowanie "POGOTOWIE LOTNICZE", otwierane drzwi, wnetrze kabiny, uproszczone plozy, usuniete
   koncowki statecznika, podzial wirnika na osobne lopaty.
+
+Tryb ULTRA: tekstura gruntu „Ground037" – ambientCG.com (CC0), za projektem Terrain3D (TokisanGames, MIT).
+Pozostałe tekstury i shadery trybu ULTRA wykonane na potrzeby gry.
