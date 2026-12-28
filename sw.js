@@ -1,5 +1,5 @@
 // Serwis gry: dokłada nagłówki COOP/COEP (bez nich przeglądarka nie włączy wątków) i trzyma pliki gry w pamięci.
-const WERSJA = "f4b18be749";
+const WERSJA = "3e3e64b65b";
 const DUZE = /\.(bin|js|ttf|png)$/;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {

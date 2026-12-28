@@ -51,7 +51,7 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 if(window.WebGL2RenderingContext){const o=WebGL2RenderingContext.prototype.texImage2D;WebGL2RenderingContext.prototype.texImage2D=function(...a){if(a.length>=9&&a[6]===0x84F9&&a[7]===0x1405)a[7]=0x84FA;return o.apply(this,a)}}
 
 "use strict";
-const PLIKI = {"gra.pck": {"bajty": 68213304, "gz": 65832986, "czesci": ["gra_pck_1.bin?v=f4b18be749", "gra_pck_2.bin?v=f4b18be749", "gra_pck_3.bin?v=f4b18be749", "gra_pck_4.bin?v=f4b18be749", "gra_pck_5.bin?v=f4b18be749", "gra_pck_6.bin?v=f4b18be749", "gra_pck_7.bin?v=f4b18be749", "gra_pck_8.bin?v=f4b18be749", "gra_pck_9.bin?v=f4b18be749"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=f4b18be749", "gra_wasm_2.bin?v=f4b18be749"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=f4b18be749", "gra_nt_wasm_2.bin?v=f4b18be749"]}};
+const PLIKI = {"gra.pck": {"bajty": 77371940, "gz": 74568444, "czesci": ["gra_pck_1.bin?v=3e3e64b65b", "gra_pck_2.bin?v=3e3e64b65b", "gra_pck_3.bin?v=3e3e64b65b", "gra_pck_4.bin?v=3e3e64b65b", "gra_pck_5.bin?v=3e3e64b65b", "gra_pck_6.bin?v=3e3e64b65b", "gra_pck_7.bin?v=3e3e64b65b", "gra_pck_8.bin?v=3e3e64b65b", "gra_pck_9.bin?v=3e3e64b65b", "gra_pck_10.bin?v=3e3e64b65b"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=3e3e64b65b", "gra_wasm_2.bin?v=3e3e64b65b"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=3e3e64b65b", "gra_nt_wasm_2.bin?v=3e3e64b65b"]}};
 const $ = id => document.getElementById(id);
 const pamiec = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const opis = t => { $("opis").textContent = t; };
@@ -268,22 +268,55 @@ window.ecekAudio = {
   },
 };
 
-// ---------- głos: systemowy, polski
-let glosy = [];
-const wczytajGlosy = () => { if (window.speechSynthesis) glosy = speechSynthesis.getVoices().filter(v => /^pl/i.test(v.lang)); };
-wczytajGlosy();
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = wczytajGlosy;
-window.ecekSay = function (t, tempo, wys) {
-  if (!window.speechSynthesis) return;
-  if (!glosy.length) wczytajGlosy();
-  const u = new SpeechSynthesisUtterance(t);
-  u.lang = "pl-PL"; u.rate = tempo; u.pitch = wys;
-  if (glosy.length) u.voice = wys > 1.1 ? glosy[0] : glosy[glosy.length - 1];
-  // Safari gubi wypowiedź zleconą tuż po cancel()
-  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 80); }
-  else speechSynthesis.speak(u);
-  window.ecekMowa = u;      // bez trzymania odwołania Safari potrafi przerwać w połowie
-};
+// ---------- głosy załogi: nagrane klipy w tym samym odtwarzaczu co silnik (mowa systemowa iOS urywała się i ściszała grę)
+const glosy = { klipy: new Map(), kanaly: null, ctx: null, graja: [], szum: null };
+function kanal(nazwa) {
+  const c = dzwiek.ctx;
+  if (glosy.ctx !== c) { glosy.ctx = c; glosy.kanaly = {}; }
+  if (glosy.kanaly[nazwa]) return glosy.kanaly[nazwa];
+  const [dol, gora, przester, moc] = { Radio: [380, 3000, 2.2, 1.15], Intercom: [220, 5200, 1.3, 1.2], Ground: [110, 8000, 0, 1.25] }[nazwa] || [110, 8000, 0, 1];
+  const we = c.createGain(), f = (t, h) => { const q = c.createBiquadFilter(); q.type = t; q.frequency.value = h; q.Q.value = 0.7; return q; };
+  const wezly = [we, f("highpass", dol), f("highpass", dol), f("lowpass", gora), f("lowpass", gora)];
+  if (przester) {
+    const w = c.createWaveShaper(), k = new Float32Array(1025);
+    for (let i = 0; i < 1025; i++) k[i] = Math.tanh((i / 512 - 1) * przester) / Math.tanh(przester);
+    w.curve = k; wezly.splice(3, 0, w);
+  }
+  const k = c.createDynamicsCompressor(); k.threshold.value = -20; k.ratio.value = 4; k.attack.value = 0.004; k.release.value = 0.12;
+  const wy = c.createGain(); wy.gain.value = moc; wezly.push(k, wy);
+  for (let i = 1; i < wezly.length; i++) wezly[i - 1].connect(wezly[i]);
+  wy.connect(dzwiek.miernik);           // za kompresorem gry: głos nie przydusza silnika
+  return glosy.kanaly[nazwa] = we;
+}
+function szumRadia() {
+  const c = dzwiek.ctx;
+  if (!glosy.szum || glosy.szum.sampleRate !== c.sampleRate) { const b = glosy.szum = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) d[i] = v += (Math.random() * 2 - 1 - v) * 0.4; }
+  return glosy.szum;
+}
+Object.assign(window.ecekAudio, {
+  glosDodaj(id, b64) {
+    const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    const c = dzwiek.ctx || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
+    glosy.klipy.set(id, new Promise(ok => { try { const p = c.decodeAudioData(u.buffer, ok, () => ok(null)); if (p && p.catch) p.catch(() => ok(null)); } catch (e) { ok(null); } }));
+  },
+  async glosGraj(lista, nazwa, przed, przerwa) {
+    const c = dzwiek.ctx; if (!c) return;
+    if (c.state !== "running") c.resume().catch(() => {});
+    const nr = glosy.nr = (glosy.nr || 0) + 1;
+    const b = (await Promise.all(lista.split(",").map(i => glosy.klipy.get(+i)))).filter(Boolean);
+    if (!b.length || nr !== glosy.nr) return;
+    const we = kanal(nazwa), radio = nazwa !== "Ground"; let t = c.currentTime + przed; const t0 = c.currentTime + 0.01, g = [];
+    for (const x of b) { const z = c.createBufferSource(); z.buffer = x; z.connect(we); z.start(t); t += x.duration + przerwa; g.push(z); }
+    if (radio) {
+      // klik nadajnika, cichy szum pod głosem i „ogon” na końcu
+      const z = c.createBufferSource(), v = c.createGain(), cisza = nazwa === "Radio" ? 0.05 : 0.018; z.buffer = szumRadia(); z.loop = true;
+      v.gain.setValueAtTime(cisza * 5, t0); v.gain.exponentialRampToValueAtTime(cisza, t0 + 0.07); v.gain.setValueAtTime(cisza, t); v.gain.linearRampToValueAtTime(cisza * 4, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0008, t + 0.2);
+      z.connect(v); v.connect(we); z.start(t0); z.stop(t + 0.22); g.push(z);
+    }
+    glosy.graja = g;
+  },
+  glosStop() { glosy.nr = (glosy.nr || 0) + 1; for (const z of glosy.graja) try { z.stop(); } catch (e) {} glosy.graja = []; },
+});
 // wymiary ekranu i marginesy (wycięcie, pasek na dole): szer., wys., lewy, górny, prawy, dolny
 window.ecekEkran = () => { const m = getComputedStyle($("margines")); return [innerWidth, innerHeight, m.paddingLeft, m.paddingTop, m.paddingRight, m.paddingBottom].map(parseFloat).join(","); };
 window.ecekReady = function () {
@@ -299,7 +332,6 @@ function skrypt(src) {
 $("graj").onclick = async () => {
   $("graj").disabled = true;
   odblokujDzwiek();
-  if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
   const el = document.documentElement;
   if (el.requestFullscreen && matchMedia("(pointer: coarse)").matches) el.requestFullscreen().catch(() => {});
   $("graj").style.display = "none"; $("tryb").style.display = "none"; $("pas").style.display = "block";
@@ -309,7 +341,7 @@ $("graj").onclick = async () => {
     const watki = !zgodny && await izolacja;
     window.ecekBezWatkow = !watki;
     pamiec.set("ecek_start", watki ? "w toku" : "");
-    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=f4b18be749");
+    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=3e3e64b65b");
     const raz = PLIKI["gra.pck"].bajty + PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty;
     const engine = new Engine({
       // dźwięk gra strona (ecekAudio); mikser silnika nie jest potrzebny
