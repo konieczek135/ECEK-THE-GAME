@@ -27,3 +27,5 @@ Meble, podłogi i ściany: Poly Haven (CC0).
 Czcionki: B612 Mono i Barlow Condensed (SIL OFL 1.1).
 Głosy: Piper TTS.
 Położenie szpitali i lotniska: OpenStreetMap (ODbL, © współtwórcy OpenStreetMap).
+
+Helm strazacki: "Zedfighter Helmet" by somacruznt, https://sketchfab.com/3d-models/zedfighter-helmet-294f42b1f51341b7ad1bcebc498224ee, CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/), zmieniona tekstura
