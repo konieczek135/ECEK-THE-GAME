@@ -1,26 +1,29 @@
-Fotele i nosze w kabinie (z poprzedniego modelu EC135):
-  "EC 135" – autor GRIP420 (https://sketchfab.com/GRIP420)
-  Źródło: https://sketchfab.com/3d-models/ec-135-ec30f802c6ac43a8843948fbadb674d2
-  Licencja: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-  Zmiany: przemalowanie tekstur kadłuba na barwy LPR (SP-HXB), normalizacja skali.
+ECEK: THE GAME - autorzy i licencje
 
-Silnik gry: Godot Engine 4.5 (MIT).
+Modele 3D na licencji Creative Commons Attribution 4.0 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+Wszystkie zostały zmienione na potrzeby gry: nowe malowanie, tekstury i podział na części.
 
-Czcionka wyświetlaczy: B612 Mono (Airbus / Intactile Design), licencja SIL OFL 1.1 – assets/fonts/OFL-B612.txt
+Śmigłowiec: "HELICOPTER", pranav27
+  https://sketchfab.com/3d-models/helicopter-c33f1be4708b422e8750d9b1db9894bf
+Fotele i nosze: "EC 135", GRIP420
+  https://sketchfab.com/3d-models/ec-135-ec30f802c6ac43a8843948fbadb674d2
+Hełmy załogi: "Chinese flight helmet", Chernov-Egor
+  https://sketchfab.com/3d-models/chinese-flight-helmet-e5a38d7b02e54a41b70a4977f95ff89a
+Ambulans: "ALGERIAN AMBULANCE", Belmihoub
+  https://sketchfab.com/3d-models/algerian-ambulance-0a7f16334d4241fcbbde27791a9f4316
+Pojazdy: "Ambulance top heavy_FBX", "Fire truck_FBX", "Police prison transport vehicle_FBX", birdf5994
+  https://sketchfab.com/3d-models/ambulance-top-heavy-fbx-99888920cfc34e4a87806f86529300e0
+  https://sketchfab.com/3d-models/fire-truck-fbx-3cd7a01a6c2c4577ab0624f7a797c4bb
+  https://sketchfab.com/3d-models/police-prison-transport-vehicle-fbx-cad4a1eeb3a546159e95564c70b3a94a
+Plecak: "Simple medic backpack", Dooms5555
+  https://sketchfab.com/3d-models/simple-medic-backpack-ab70205226494595bebb12a7e07e2a0d
+Defibrylator: "Defibrillator- low poly", yellowbeebee
+  https://sketchfab.com/3d-models/defibrillator-low-poly-54d46d07faab45778b10304fbc9debc3
+Postacie: "20 NPC Characters Pack - Lowpoly", autor podany na stronie modelu
+  https://sketchfab.com/3d-models/20-npc-characters-pack-lowpoly-be953ba983844586895ef8caf303e3f4
 
-Modele pojazdów (przemalowane na barwy polskie, uproszczone siatki):
-  "ALGERIAN AMBULANCE" – autor Belmihoub (https://sketchfab.com/belmihoubm1)
-  Źródło: https://sketchfab.com/3d-models/algerian-ambulance-0a7f16334d4241fcbbde27791a9f4316 – CC-BY-4.0
-  (użyty jako ambulans PRM i radiowóz Policji)
-  "Fire truck_FBX" – autor birdf5994 (https://sketchfab.com/birdf5994)
-  Źródło: https://sketchfab.com/3d-models/fire-truck-fbx-3cd7a01a6c2c4577ab0624f7a797c4bb – CC-BY-4.0
-Dane: OpenStreetMap (ODbL, © współtwórcy OpenStreetMap), GUGiK (ortofotomapa, NMT, BDOT10k, PRG – dane otwarte).
-
-Model smiglowca (assets/ec135n/ec135n.glb)
-  "HELICOPTER" - pranav27, https://sketchfab.com/3d-models/helicopter-c33f1be4708b422e8750d9b1db9894bf
-  Licencja: Creative Commons Attribution 4.0 (CC BY 4.0), http://creativecommons.org/licenses/by/4.0/
-  Zmiany: malowanie "POGOTOWIE LOTNICZE", otwierane drzwi, wnetrze kabiny, uproszczone plozy, usuniete
-  koncowki statecznika, podzial wirnika na osobne lopaty.
-
-Tryb ULTRA: tekstura gruntu „Ground037" – ambientCG.com (CC0), za projektem Terrain3D (TokisanGames, MIT).
-Pozostałe tekstury i shadery trybu ULTRA wykonane na potrzeby gry.
+Silnik: three.js (MIT), meshoptimizer (MIT). Drzewa: ez-tree (MIT). Trawa: przykłady three.js (MIT).
+Meble, podłogi i ściany: Poly Haven (CC0).
+Czcionki: B612 Mono i Barlow Condensed (SIL OFL 1.1).
+Głosy: Piper TTS.
+Położenie szpitali i lotniska: OpenStreetMap (ODbL, © współtwórcy OpenStreetMap).

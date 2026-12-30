@@ -1,373 +1,78 @@
 <!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ECEK">
-<meta name="theme-color" content="#090a0c">
-<link rel="apple-touch-icon" href="ikona.png">
-<link rel="icon" href="ikona.png">
+<html lang="pl"><head><meta charset="utf-8">
 <title>ECEK: THE GAME</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="ECEK: THE GAME. Zostań pilotem HEMS! Dyżur w bazie śmigłowca EC135 w Łodzi, prosto w przeglądarce.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ECEK"><meta name="theme-color" content="#0a0f1a"><link rel="apple-touch-icon" href="ikona.png"><link rel="icon" href="ikona.png">
+<script>/* sprzatanie po starej wersji gry */if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration().then(r=>r&&r.unregister()).catch(()=>{});if(window.caches)caches.keys().then(k=>k.filter(n=>n.startsWith("ecek-")).forEach(n=>caches.delete(n))).catch(()=>{});</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&display=swap">
 <style>
-@font-face { font-family: Ecek; src: url(font.ttf); }
-html, body { margin: 0; height: 100%; background: #090a0c; color: #f7f7f5; overflow: hidden; position: fixed; inset: 0;
-  font-family: Ecek, "Arial Narrow", sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-canvas { position: fixed; inset: 0; display: block; outline: none; touch-action: none; }
-#start { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; padding: 0 9vw; background: #090a0c;
-  background-image: repeating-linear-gradient(110deg, transparent 0 90px, rgba(255,255,255,.02) 90px 130px); transition: opacity .6s; }
-h1 { margin: 0; font-size: clamp(64px, 15vw, 170px); line-height: .85; font-weight: 400; }
-h2 { margin: 6px 0 0; font-size: clamp(22px, 4vw, 44px); color: #ffcc05; font-weight: 400; }
-#opis { margin: 26px 0; font-size: 20px; line-height: 1.35; color: #c9cac9; max-width: 34em; min-height: 2.7em; }
-button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
-#graj { align-self: flex-start; background: #ffcc05; color: #0c0d0f; font-size: 40px; padding: 14px 56px; transform: skewX(-11deg); }
-#graj:disabled { background: #54564f; color: #a9aaa6; }
-#pas { height: 14px; max-width: 620px; background: rgba(255,255,255,.12); transform: skewX(-11deg); display: none; overflow: hidden; }
-#pas i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(110deg, #ffcc05 0 40px, #e01a14 40px 62px); }
-#tryb { align-self: flex-start; margin-top: 26px; background: none; color: #a9aaa6; font-size: 17px; padding: 10px 0; text-decoration: underline; }
-#sprzet { margin-top: 18px; font-size: 17px; line-height: 1.4; color: #a9aaa6; max-width: 40em; }
-#sprzet b { color: #ffcc05; font-weight: 400; }
-#margines { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#obroc { position: fixed; inset: 0; z-index: 9; background: #090a0c; display: none; align-items: center; justify-content: center; text-align: center; font-size: 30px; padding: 8vw; }
-@media (orientation: portrait) and (pointer: coarse) { #obroc { display: flex; } }
+:root{color-scheme:dark;--g:#0b1730;--z:#f0b400;--c:#d22a1e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0f1a;color:#fff;font:600 18px/1.35 "Barlow Condensed",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--z);outline-offset:3px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:max(28px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(34px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left));background:linear-gradient(0deg,#060b16f2 0,#060b16a8 38%,#060b1600 72%);transition:opacity .7s}
+body:not(.gotowe) #start{background:#0a1226}
+#start h1{font-size:clamp(58px,13vw,124px);line-height:.86;font-style:italic;font-weight:800;letter-spacing:-.01em}
+#start p{max-width:34em;font-size:20px;color:#dbe3f3}
+#wejdz{background:var(--z);color:#14110a;font-weight:800;font-style:italic;font-size:26px;padding:12px 30px;min-height:56px;transform:skewX(-8deg)}
+#wejdz:disabled{background:#26314c;color:#9fb0d3;cursor:default}
+#tor{width:min(420px,100%);height:5px;background:#26314c;overflow:hidden}#pasek{height:100%;background:var(--z);transform:scaleX(0);transform-origin:0 0}
+#proc{font-size:16px;color:#b9c6e2;font-variant-numeric:tabular-nums}
+.gra #start{opacity:0;pointer-events:none}
+.hud{position:fixed;opacity:0;transition:opacity .4s;pointer-events:none}.gra .hud{opacity:1}
+#zad{top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));max-width:min(340px,58vw);text-shadow:0 1px 5px #000c}
+#cel{font-size:27px;line-height:1;font-style:italic;font-weight:800}#pod{font-size:17px;margin-top:4px;color:#eef2fb}
+#ust{top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:44px;padding:0 16px;background:#0b1730c4;pointer-events:auto;font-size:17px}
+#kropka{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fffc;box-shadow:0 0 3px #000a;transition:.15s}#kropka.on{transform:scale(1.9);background:var(--z)}
+#guz{left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 142px);display:flex;gap:10px;align-items:center;justify-content:center;width:max-content;max-width:92vw}
+#guz button{display:none;min-height:54px;padding:8px 22px;font-size:21px;font-weight:700;background:var(--z);color:#14110a;pointer-events:auto}#guz button.on{display:block}#guz #akcja2{background:#0b1730d9;color:#fff}
+#napis{left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);transform:translateX(-50%);width:max-content;max-width:min(620px,88vw);background:#070c17cc;padding:7px 16px;font-size:19px;opacity:0!important}#napis.on{opacity:1!important}#napis b{color:var(--z);margin-right:.5em;font-weight:700}
+#info{left:50%;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 142px);transform:translateX(-50%);width:max-content;max-width:min(560px,86vw);text-align:center;font-size:18px;text-shadow:0 1px 5px #000,0 0 2px #000;opacity:0!important}#info.on{opacity:1!important}
+.dr{width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #fff6;opacity:0!important}.dr.on{opacity:1!important}.dr>i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff8}
+#dl,#dp{display:none;width:132px;height:132px;margin:-66px;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 66px)}#dl{left:calc(max(24px,env(safe-area-inset-left)) + 66px)}#dp{right:calc(max(24px,env(safe-area-inset-right)) + 66px)}
+#dl::before,#dl::after,#dp::before{position:absolute;left:50%;transform:translateX(-50%);font-size:14px;white-space:nowrap;text-shadow:0 1px 3px #000}#dl::before{content:"moc";top:4px}#dl::after{content:"obrót";bottom:4px}#dp::before{content:"drążek";top:4px}
+.dotyk.smig #dl,.dotyk.smig #dp{display:block;opacity:.62!important}.dotyk.smig .dr.on{opacity:1!important}#dl.on,#dp.on{bottom:auto;right:auto}
+#pas{left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:min(760px,96vw)}
+#pas button{min-height:46px;padding:6px 15px;background:#0b1730d9;font-size:18px;font-weight:700;pointer-events:auto}#pas button.ak{background:#178a43}#pas #gRoz,#pas #gPom{background:var(--z);color:#14110a}
+.zbl #dane,.zbl #zad,.zbl #znak{display:none!important}.zbl #napis{bottom:auto!important;top:max(8px,env(safe-area-inset-top))!important;left:max(10px,env(safe-area-inset-left))!important;transform:none!important;font-size:15px!important;padding:4px 10px!important;max-width:calc(100vw - 150px)!important}.zbl #info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px)!important;top:auto!important}.zbl #dl,.zbl #dp{display:none!important}.smig #kropka{display:none}#dane{display:none;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px);grid-template-columns:auto auto;gap:1px 10px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000,0 0 2px #000;text-align:right;line-height:1.12}.smig #dane{display:grid}#dane div{display:contents}#dane b{font-size:23px;font-weight:700}#dane span{font-size:15px;align-self:center;text-align:left}#dane .zle b{color:#ff9a2e}
+#znak{left:0;top:0;transition:none;white-space:nowrap}#znak>div{transform:translate(-50%,-100%);text-align:center;font-size:17px;line-height:1.1;text-shadow:0 1px 4px #000,0 0 3px #000}#znak>div::after{content:"";display:block;width:0;margin:4px auto 0;border:8px solid transparent;border-top-color:#ff7a1a;border-bottom:0}#znak b{display:block;font-size:21px;font-weight:700}
+#tarcza{width:120px;height:120px;left:max(14px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 84px)}
+#fps{left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));font-size:15px;text-shadow:0 1px 3px #000}
+[hidden]{display:none!important}
+#czarne{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .24s}#czarne.on{opacity:1}
+#tablet{position:fixed;inset:0;display:none;background:#060b16b8;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));place-items:center}#tablet.on{display:grid}
+#tablet>div{width:min(860px,100%);height:min(620px,100%);background:var(--g);display:grid;grid-template-rows:auto 1fr;min-height:0}
+#tn{display:flex;background:#081022;overflow-x:auto}#tn button{flex:1 0 auto;min-height:52px;padding:0 16px;font-size:19px;font-weight:700;color:#b9c6e2}#tn button[aria-selected=true]{color:#14110a;background:var(--z)}#tn #wroc{flex:0 0 auto;color:#fff}
+#tablet section{padding:18px 20px 22px;overflow:auto;min-height:0}#tablet h2{font-size:28px;line-height:1;font-style:italic;font-weight:800;margin:20px 0 10px}#tablet h2:first-child{margin-top:0}
+.ml{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}.ml button{text-align:left;background:#1b2a4d;padding:13px 15px;min-height:84px}.ml b{display:block;font-size:22px;font-weight:700;line-height:1.1}.ml span{font-size:16px;color:#c3cfe8}
+.rz{display:flex;flex-wrap:wrap;gap:6px}.rz button,.pr{min-height:46px;background:#1b2a4d;padding:0 15px}.pr{display:flex;width:100%;justify-content:space-between;align-items:center;margin-top:8px;text-align:left}.pr::after{content:"wyłączone";color:#9fb0d3}.pr[aria-pressed=true]::after{content:"włączone";color:var(--z)}.rz [aria-pressed=true]{background:var(--z);color:#14110a}
+#tablet .mp{padding:0;position:relative;overflow:hidden}#mapa{position:absolute;inset:0;width:100%;height:100%}.mk{position:absolute;right:12px;bottom:12px;display:grid;gap:6px}.mk button{width:48px;height:48px;background:#0b1730e6;font-size:28px;line-height:1}
+dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:5px 16px;font-size:18px}dt{color:#9fb0d3}#dzien p{font-size:17px;margin-bottom:6px}#dzien b{color:var(--z);margin-right:.5em}
+table{border-collapse:collapse;font-size:17px;width:100%}td{padding:4px 12px 4px 0;vertical-align:top}td:first-child{color:var(--z);white-space:nowrap}
+@media(orientation:portrait){#guz{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}.smig #napis{bottom:auto;top:calc(env(safe-area-inset-top) + 236px)}.smig #info{bottom:auto;top:46%!important}.smig #pas{bottom:auto;top:58%;transform:translate(-50%,0)}#zad{max-width:60vw}}
+@media(max-height:460px){#start{gap:8px;padding-bottom:max(16px,env(safe-area-inset-bottom))}#start h1{font-size:54px}#start h1 br{display:none}#start p{font-size:17px}#wejdz{min-height:48px;font-size:22px;padding:8px 26px}#napis{font-size:17px;max-width:46vw}#cel{font-size:23px}#pod{font-size:15px}#zad{max-width:36vw}#pas button{min-height:42px;padding:4px 12px;font-size:17px}#dane b{font-size:19px}#tn button{min-height:44px}#info{bottom:128px}#guz{bottom:122px}#tarcza{width:96px;height:96px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head>
-<body>
-<div id="margines"></div>
-<canvas id="canvas" tabindex="0"></canvas>
-<div id="start">
-  <h1>ECEK</h1><h2>THE GAME</h2>
-  <div id="opis">Pierwsze uruchomienie pobiera ok. <span id="mb"></span> MB. Potem gra startuje z pamięci urządzenia.</div>
-  <button id="graj">GRAJ</button>
-  <div id="pas"><i></i></div>
-  <button id="tryb"></button>
-  <div id="sprzet"></div>
-</div>
-<div id="obroc">Obróć urządzenie poziomo</div>
-<script>
-// Godot 4.5 tworzy kopię bufora głębi z typem, którego WebGL 2 nie przyjmuje (DEPTH24_STENCIL8 + UNSIGNED_INT) – poprawiamy typ.
-if(window.WebGL2RenderingContext){const o=WebGL2RenderingContext.prototype.texImage2D;WebGL2RenderingContext.prototype.texImage2D=function(...a){if(a.length>=9&&a[6]===0x84F9&&a[7]===0x1405)a[7]=0x84FA;return o.apply(this,a)}}
-
-"use strict";
-const PLIKI = {"gra.pck": {"bajty": 77371940, "gz": 74568444, "czesci": ["gra_pck_1.bin?v=3e3e64b65b", "gra_pck_2.bin?v=3e3e64b65b", "gra_pck_3.bin?v=3e3e64b65b", "gra_pck_4.bin?v=3e3e64b65b", "gra_pck_5.bin?v=3e3e64b65b", "gra_pck_6.bin?v=3e3e64b65b", "gra_pck_7.bin?v=3e3e64b65b", "gra_pck_8.bin?v=3e3e64b65b", "gra_pck_9.bin?v=3e3e64b65b", "gra_pck_10.bin?v=3e3e64b65b"]}, "gra.wasm": {"bajty": 37322260, "gz": 9241412, "czesci": ["gra_wasm_1.bin?v=3e3e64b65b", "gra_wasm_2.bin?v=3e3e64b65b"]}, "gra_nt.wasm": {"bajty": 38034280, "gz": 9255922, "czesci": ["gra_nt_wasm_1.bin?v=3e3e64b65b", "gra_nt_wasm_2.bin?v=3e3e64b65b"]}};
-const $ = id => document.getElementById(id);
-const pamiec = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-const opis = t => { $("opis").textContent = t; };
-
-// ---------- tryb: z wątkami (szybszy) albo zgodności
-let zgodny = pamiec.get("ecek_tryb") === "zgodny";
-if (!zgodny && pamiec.get("ecek_start") === "w toku") {
-  // poprzednie uruchomienie nie doszło do końca – następne w trybie zgodności
-  zgodny = true;
-  pamiec.set("ecek_tryb", "zgodny");
-}
-pamiec.set("ecek_start", "");
-function pokazTryb() {
-  $("tryb").textContent = zgodny ? "Tryb zgodności włączony (wolniejszy) – wróć do zwykłego" : "Gra się nie uruchamia? Włącz tryb zgodności";
-}
-pokazTryb();
-$("mb").textContent = Math.round((PLIKI["gra.pck"].gz + PLIKI["gra.wasm"].gz) / 1e6);
-$("tryb").onclick = () => { zgodny = !zgodny; pamiec.set("ecek_tryb", zgodny ? "zgodny" : ""); pokazTryb(); };
-
-// ---------- serwis: nagłówki potrzebne wątkom (github.io ich nie wysyła) i pamięć plików gry
-const izolacja = (async () => {
-  if (!("serviceWorker" in navigator) || !window.isSecureContext) return false;
-  try {
-    await navigator.serviceWorker.register("sw.js");
-    await navigator.serviceWorker.ready;
-    if (!window.crossOriginIsolated && !sessionStorage.getItem("ecek_odswiez")) {
-      sessionStorage.setItem("ecek_odswiez", "1");
-      location.reload();
-      await new Promise(() => {});
-    }
-  } catch (e) { console.warn("Serwis niedostępny:", e); }
-  return window.crossOriginIsolated;
-})();
-
-// ---------- pliki gry są pocięte i spakowane (limit 25 MB na plik przy wgrywaniu na GitHuba)
-const zwyklyFetch = window.fetch.bind(window);
-window.fetch = function (co, opcje) {
-  const url = typeof co === "string" ? co : co.url;
-  const nazwa = url.split("?")[0].split("/").pop();
-  const p = PLIKI[nazwa === "gra.wasm" && window.ecekBezWatkow ? "gra_nt.wasm" : nazwa];
-  if (!p) return zwyklyFetch(co, opcje);
-  let i = 0, czytnik = null;
-  const zrodlo = new ReadableStream({
-    async pull(c) {
-      for (;;) {
-        if (!czytnik) {
-          if (i >= p.czesci.length) { c.close(); return; }
-          const r = await zwyklyFetch(p.czesci[i++]);
-          if (!r.ok) { c.error(new Error("Brak pliku " + p.czesci[i - 1] + " (" + r.status + ")")); return; }
-          czytnik = r.body.getReader();
-        }
-        const { done, value } = await czytnik.read();
-        if (done) { czytnik = null; continue; }
-        c.enqueue(value);
-        return;
-      }
-    }
-  });
-  const typ = nazwa.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
-  return Promise.resolve(new Response(zrodlo.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": typ } }));
-};
-
-// ---------- mocniejsza karta w laptopach z dwiema
-const zwyklyKontekst = HTMLCanvasElement.prototype.getContext;
-HTMLCanvasElement.prototype.getContext = function (typ, o) {
-  return zwyklyKontekst.call(this, typ, /webgl/.test(typ) ? Object.assign({}, o, { powerPreference: "high-performance" }) : o);
-};
-// ---------- co ogranicza płynność: karta i limit klatek przeglądarki (mierzone na pustej stronie, przed grą)
-(async () => {
-  let karta = "";
-  try {
-    const g = document.createElement("canvas").getContext("webgl2");
-    if (g) {
-      const d = g.getExtension("WEBGL_debug_renderer_info");
-      karta = String(g.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : g.RENDERER)).replace(/^ANGLE \((.*)\)$/, "$1").replace(/ \(0x[0-9A-F]+\)| Direct3D.*$/gi, "");
-      const l = g.getExtension("WEBGL_lose_context"); if (l) l.loseContext();
-    }
-  } catch (e) {}
-  await new Promise(r => setTimeout(r, 1200));
-  const t = [];
-  await new Promise(r => { const f = q => { t.push(q); t.length < 50 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
-  const d = t.slice(1).map((q, i) => q - t[i]).sort((a, b) => a - b), hz = Math.round(1000 / d[d.length >> 1]);
-  const el = $("sprzet");
-  if (!el) return;
-  const linia = (tekst, waznie) => { const p = document.createElement(waznie ? "b" : "span"); p.textContent = tekst; el.append(p, document.createElement("br")); };
-  if (karta) linia("Karta: " + karta);
-  linia("Przeglądarka dopuszcza ok. " + hz + " klatek na sekundę.");
-  if (hz < 45) linia("To limit przeglądarki, nie gry. Podłącz ładowarkę albo wyłącz oszczędzanie energii.", true);
-  if (/swiftshader|basic render|llvmpipe|software/i.test(karta)) linia("Gra nie używa karty graficznej. Włącz akcelerację sprzętową w ustawieniach przeglądarki.", true);
-  else if (/intel/i.test(karta) && !/arc/i.test(karta)) linia("Działa zintegrowana karta. Jeśli masz drugą: Windows → System → Ekran → Grafika → przeglądarka → Wysoka wydajność.", true);
-})();
-
-// ---------- obraz: na tablecie najwyżej 1,5 piksela na punkt (Retina kosztuje, a różnicy prawie nie widać)
-const gestosc = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
-try { Object.defineProperty(window, "devicePixelRatio", { get: () => gestosc }); } catch (e) {}
-
-// ---------- dźwięk gry: własny odtwarzacz próbek (window.ecekAudio), sterowany z gry
-const AC = window.AudioContext || window.webkitAudioContext;
-const dzwiek = { ctx: null, wyj: null, miernik: null, probki: new Map(), petle: new Map(), grupa: new Set(), czas: -1, stoi: 0, cichy: null };
-function nowyKontekst() {
-  if (!AC) return;
-  try { if (dzwiek.ctx) dzwiek.ctx.close(); } catch (e) {}
-  const c = new AC();
-  const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 6;
-  const g = c.createGain(); g.gain.value = 1.1;
-  const m = c.createAnalyser(); m.fftSize = 2048;
-  g.connect(k); k.connect(m); m.connect(c.destination);
-  const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = dzwiek.cut || 15000; f.Q.value = 0.3; f.connect(g); dzwiek.heli = f; dzwiek.tasmy = new Map();
-  dzwiek.ctx = c; dzwiek.wyj = g; dzwiek.miernik = m; dzwiek.petle.clear(); dzwiek.czas = -1; dzwiek.stoi = 0;
-}
-// pusty dźwięk w zwykłym odtwarzaczu: iPad przełącza stronę w tryb „multimedia”, więc gra słychać też przy wyciszonym urządzeniu
-function cichyOdtwarzacz() {
-  const n = 4410, b = new DataView(new ArrayBuffer(44 + n * 2)), t = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
-  t(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); t(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
-  b.setUint32(24, 44100, true); b.setUint32(28, 88200, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, "data"); b.setUint32(40, n * 2, true);
-  const a = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" })));
-  a.loop = true; a.setAttribute("playsinline", ""); a.setAttribute("x-webkit-airplay", "deny");
-  return a;
-}
-function odblokujDzwiek() {          // wołane z dotknięcia
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
-  if (matchMedia("(pointer: coarse)").matches) {
-    if (!dzwiek.cichy) dzwiek.cichy = cichyOdtwarzacz();
-    if (dzwiek.cichy.paused) dzwiek.cichy.play().catch(() => {});
-  }
-  if (!AC) return;
-  if (!dzwiek.ctx || dzwiek.ctx.state === "closed" || dzwiek.stoi > 6) nowyKontekst();
-  if (dzwiek.ctx.state !== "running") dzwiek.ctx.resume().catch(() => {});
-}
-let gramy = false;
-for (const n of ["touchend", "pointerup", "click", "keydown"]) window.addEventListener(n, () => {
-  if (gramy && (!dzwiek.ctx || dzwiek.ctx.state !== "running" || dzwiek.stoi > 6)) odblokujDzwiek();
-}, { capture: true, passive: true });
-// strażnik: Safari usypia dźwięk po komunikacie głosowym, zmianie karty, telefonie
-setInterval(() => {
-  const c = dzwiek.ctx;
-  if (!gramy || !c || document.hidden) return;
-  if (c.state !== "running") { dzwiek.stoi++; c.resume().catch(() => {}); if (dzwiek.cichy && dzwiek.cichy.paused) dzwiek.cichy.play().catch(() => {}); return; }
-  if (c.currentTime === dzwiek.czas) { if (++dzwiek.stoi === 3) c.suspend().then(() => c.resume()).catch(() => {}); } else dzwiek.stoi = 0;
-  dzwiek.czas = c.currentTime;
-}, 500);
-function bufor(id) {
-  const p = dzwiek.probki.get(id), c = dzwiek.ctx;
-  if (!p || !c) return null;
-  if (p.ctx !== c) { p.buf = c.createBuffer(1, p.pcm.length, p.hz); p.buf.getChannelData(0).set(p.pcm); p.ctx = c; }
-  return p;
-}
-window.ecekAudio = {
-  dodaj(id, b64, hz, petla) {
-    const s = atob(b64), n = s.length >> 1, f = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const v = s.charCodeAt(2 * i) | (s.charCodeAt(2 * i + 1) << 8); f[i] = (v > 32767 ? v - 65536 : v) / 32768; }
-    dzwiek.probki.set(id, { pcm: f, hz, petla });
-  },
-  petla(id, glos, tempo) {
-    const c = dzwiek.ctx; if (!c) return;
-    let q = dzwiek.petle.get(id);
-    if (!q) {
-      if (glos <= 0) return;
-      const p = bufor(id); if (!p) return;
-      const z = c.createBufferSource(), g = c.createGain();
-      z.buffer = p.buf; z.loop = true; g.gain.value = 0; z.connect(g); g.connect(dzwiek.grupa.has(id) ? dzwiek.heli : dzwiek.wyj); z.start(0, Math.random() * p.buf.duration);
-      dzwiek.petle.set(id, q = { z, g, v: -1, t: -1 });
-    }
-    if (glos <= 0) {                 // niema pętla nie zabiera czasu
-      q.g.gain.setTargetAtTime(0, c.currentTime, 0.05); q.z.stop(c.currentTime + 0.4); dzwiek.petle.delete(id); return;
-    }
-    if (q.v !== glos) { q.g.gain.setTargetAtTime(glos, c.currentTime, 0.05); q.v = glos; }
-    if (q.t !== tempo) { q.z.playbackRate.setTargetAtTime(tempo, c.currentTime, 0.05); q.t = tempo; }
-  },
-  grupa(id) { dzwiek.grupa.add(id); },
-  filtr(hz) { dzwiek.cut = hz; if (dzwiek.heli) dzwiek.heli.frequency.setTargetAtTime(hz, dzwiek.ctx.currentTime, 0.12); },
-  // rozruch i wyłączanie: ciągłe nagranie, tempo lekko (do 8%) dogania wskaźniki; większy rozjazd = jedno przenikanie
-  tasma(id, cel, glos) {
-    const c = dzwiek.ctx, p = bufor(id); if (!c || !p || c.state !== "running") return;
-    let q = dzwiek.tasmy.get(id); const t = c.currentTime, F = 0.5;
-    const gasnij = v => { v.f.gain.cancelScheduledValues(t); v.f.gain.setTargetAtTime(0, t, F / 4); v.z.stop(t + F * 2); };
-    if (glos <= 0.004) { if (q) { gasnij(q.v); dzwiek.tasmy.delete(id); } return; }
-    if (!q) { const g = c.createGain(); g.gain.value = glos; g.connect(dzwiek.heli); dzwiek.tasmy.set(id, q = { g, v: null, skoki: 0 }); }
-    q.g.gain.setTargetAtTime(glos, t, 0.06);
-    const v = q.v, poz = v ? v.p + (t - v.t) * v.r : 0, roz = cel - poz;
-    if (!v || Math.abs(roz) > 1.8 || poz > p.buf.duration - 0.7) {
-      const od = Math.max(0, Math.min(!v || roz > 0 ? cel : cel - 2.5, p.buf.duration - 3));
-      const z = c.createBufferSource(), f = c.createGain(); z.buffer = p.buf; z.connect(f); f.connect(q.g);
-      if (v) { gasnij(v); q.skoki++; f.gain.setValueAtTime(0, t); f.gain.setTargetAtTime(1, t, F / 4); } else { f.gain.setValueAtTime(0, t); f.gain.linearRampToValueAtTime(1, t + 0.15); }
-      z.start(t, od); q.v = { z, f, p: od, t, r: 1 };
-    } else {
-      const r = 1 + Math.max(-0.08, Math.min(0.08, roz * 0.12));
-      if (Math.abs(r - v.r) > 0.006) { v.p = poz; v.t = t; v.r = r; v.z.playbackRate.setValueAtTime(r, t); }
-    }
-  },
-  raz(id, glos, tempo) {
-    const c = dzwiek.ctx, p = bufor(id); if (!c || !p) return;
-    const z = c.createBufferSource(), g = c.createGain();
-    z.buffer = p.buf; z.playbackRate.value = tempo; g.gain.value = glos; z.connect(g); g.connect(dzwiek.wyj); z.start();
-  },
-  poziom() {
-    if (!dzwiek.miernik) return 0;
-    const b = new Float32Array(2048); dzwiek.miernik.getFloatTimeDomainData(b);
-    let s = 0; for (const x of b) s += x * x; return Math.sqrt(s / 2048);
-  },
-  stan() {
-    if (!dzwiek.ctx) return "brak";
-    return dzwiek.ctx.state === "running" ? (dzwiek.stoi > 2 ? "stoi" : "działa") : "uśpiony";
-  },
-  test() {
-    gramy = true;
-  odblokujDzwiek();
-    const c = dzwiek.ctx; if (!c) return;
-    [660, 880, 1320].forEach((f, i) => {
-      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.05 + i * 0.22;
-      o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-      o.connect(g); g.connect(dzwiek.wyj); o.start(t); o.stop(t + 0.4);
-    });
-  },
-};
-
-// ---------- głosy załogi: nagrane klipy w tym samym odtwarzaczu co silnik (mowa systemowa iOS urywała się i ściszała grę)
-const glosy = { klipy: new Map(), kanaly: null, ctx: null, graja: [], szum: null };
-function kanal(nazwa) {
-  const c = dzwiek.ctx;
-  if (glosy.ctx !== c) { glosy.ctx = c; glosy.kanaly = {}; }
-  if (glosy.kanaly[nazwa]) return glosy.kanaly[nazwa];
-  const [dol, gora, przester, moc] = { Radio: [380, 3000, 2.2, 1.15], Intercom: [220, 5200, 1.3, 1.2], Ground: [110, 8000, 0, 1.25] }[nazwa] || [110, 8000, 0, 1];
-  const we = c.createGain(), f = (t, h) => { const q = c.createBiquadFilter(); q.type = t; q.frequency.value = h; q.Q.value = 0.7; return q; };
-  const wezly = [we, f("highpass", dol), f("highpass", dol), f("lowpass", gora), f("lowpass", gora)];
-  if (przester) {
-    const w = c.createWaveShaper(), k = new Float32Array(1025);
-    for (let i = 0; i < 1025; i++) k[i] = Math.tanh((i / 512 - 1) * przester) / Math.tanh(przester);
-    w.curve = k; wezly.splice(3, 0, w);
-  }
-  const k = c.createDynamicsCompressor(); k.threshold.value = -20; k.ratio.value = 4; k.attack.value = 0.004; k.release.value = 0.12;
-  const wy = c.createGain(); wy.gain.value = moc; wezly.push(k, wy);
-  for (let i = 1; i < wezly.length; i++) wezly[i - 1].connect(wezly[i]);
-  wy.connect(dzwiek.miernik);           // za kompresorem gry: głos nie przydusza silnika
-  return glosy.kanaly[nazwa] = we;
-}
-function szumRadia() {
-  const c = dzwiek.ctx;
-  if (!glosy.szum || glosy.szum.sampleRate !== c.sampleRate) { const b = glosy.szum = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) d[i] = v += (Math.random() * 2 - 1 - v) * 0.4; }
-  return glosy.szum;
-}
-Object.assign(window.ecekAudio, {
-  glosDodaj(id, b64) {
-    const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    const c = dzwiek.ctx || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
-    glosy.klipy.set(id, new Promise(ok => { try { const p = c.decodeAudioData(u.buffer, ok, () => ok(null)); if (p && p.catch) p.catch(() => ok(null)); } catch (e) { ok(null); } }));
-  },
-  async glosGraj(lista, nazwa, przed, przerwa) {
-    const c = dzwiek.ctx; if (!c) return;
-    if (c.state !== "running") c.resume().catch(() => {});
-    const nr = glosy.nr = (glosy.nr || 0) + 1;
-    const b = (await Promise.all(lista.split(",").map(i => glosy.klipy.get(+i)))).filter(Boolean);
-    if (!b.length || nr !== glosy.nr) return;
-    const we = kanal(nazwa), radio = nazwa !== "Ground"; let t = c.currentTime + przed; const t0 = c.currentTime + 0.01, g = [];
-    for (const x of b) { const z = c.createBufferSource(); z.buffer = x; z.connect(we); z.start(t); t += x.duration + przerwa; g.push(z); }
-    if (radio) {
-      // klik nadajnika, cichy szum pod głosem i „ogon” na końcu
-      const z = c.createBufferSource(), v = c.createGain(), cisza = nazwa === "Radio" ? 0.05 : 0.018; z.buffer = szumRadia(); z.loop = true;
-      v.gain.setValueAtTime(cisza * 5, t0); v.gain.exponentialRampToValueAtTime(cisza, t0 + 0.07); v.gain.setValueAtTime(cisza, t); v.gain.linearRampToValueAtTime(cisza * 4, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0008, t + 0.2);
-      z.connect(v); v.connect(we); z.start(t0); z.stop(t + 0.22); g.push(z);
-    }
-    glosy.graja = g;
-  },
-  glosStop() { glosy.nr = (glosy.nr || 0) + 1; for (const z of glosy.graja) try { z.stop(); } catch (e) {} glosy.graja = []; },
-});
-// wymiary ekranu i marginesy (wycięcie, pasek na dole): szer., wys., lewy, górny, prawy, dolny
-window.ecekEkran = () => { const m = getComputedStyle($("margines")); return [innerWidth, innerHeight, m.paddingLeft, m.paddingTop, m.paddingRight, m.paddingBottom].map(parseFloat).join(","); };
-window.ecekReady = function () {
-  pamiec.set("ecek_start", "ok");
-  $("start").style.opacity = 0;
-  setTimeout(() => $("start").remove(), 700);
-};
-
-// ---------- start
-function skrypt(src) {
-  return new Promise((ok, zle) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => zle(new Error("Brak pliku " + src)); document.head.appendChild(s); });
-}
-$("graj").onclick = async () => {
-  $("graj").disabled = true;
-  odblokujDzwiek();
-  const el = document.documentElement;
-  if (el.requestFullscreen && matchMedia("(pointer: coarse)").matches) el.requestFullscreen().catch(() => {});
-  $("graj").style.display = "none"; $("tryb").style.display = "none"; $("pas").style.display = "block";
-  opis("Pobieranie gry…");
-  try {
-    if (!("DecompressionStream" in window)) throw new Error("Ta przeglądarka jest za stara. Na iPadzie potrzebny jest iPadOS 16.4 lub nowszy.");
-    const watki = !zgodny && await izolacja;
-    window.ecekBezWatkow = !watki;
-    pamiec.set("ecek_start", watki ? "w toku" : "");
-    await skrypt((watki ? "gra.js" : "gra_nt.js") + "?v=3e3e64b65b");
-    const raz = PLIKI["gra.pck"].bajty + PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty;
-    const engine = new Engine({
-      // dźwięk gra strona (ecekAudio); mikser silnika nie jest potrzebny
-      args: (watki ? ["--audio-driver", "Dummy"] : []).concat(new URLSearchParams(location.search).getAll("arg").flatMap(a => ["--", a]).filter((a, i) => a !== "--" || i === 0)),
-      canvas: $("canvas"), canvasResizePolicy: 2, executable: "gra", mainPack: "gra.pck", focusCanvas: true, gdextensionLibs: [],
-      ensureCrossOriginIsolationHeaders: false, experimentalVK: false,
-      emscriptenPoolSize: 8, godotPoolSize: 4,
-      fileSizes: { "gra.pck": PLIKI["gra.pck"].bajty, "gra.wasm": PLIKI[watki ? "gra.wasm" : "gra_nt.wasm"].bajty },
-    });
-    await engine.startGame({ onProgress(a) {
-      const k = Math.min(a / raz, 1);
-      $("pas").firstElementChild.style.width = (k * 100).toFixed(1) + "%";
-      opis(k < 0.999 ? "Pobieranie gry… " + Math.round(k * 100) + "%" : "Uruchamianie i budowanie Łodzi – to może potrwać minutę.");
-    } });
-    opis("Uruchamianie i budowanie Łodzi – to może potrwać minutę.");
-    setTimeout(() => { if ($("start")) { $("start").style.opacity = 0; setTimeout(() => $("start") && $("start").remove(), 700); } }, 1500);
-  } catch (e) {
-    console.error(e);
-    pamiec.set("ecek_start", "");
-    opis("Nie udało się uruchomić gry. " + (e && e.message ? e.message : e));
-    $("tryb").style.display = ""; $("graj").style.display = ""; $("graj").disabled = false; $("graj").textContent = "SPRÓBUJ PONOWNIE"; $("pas").style.display = "none";
-    $("graj").onclick = () => location.reload();
-  }
-};
-for (const n of ["gesturestart", "gesturechange", "contextmenu", "dblclick"]) document.addEventListener(n, e => e.preventDefault(), { passive: false });
-$("canvas").addEventListener("touchmove", e => e.preventDefault(), { passive: false });
-</script>
-</body>
-</html>
+</head><body>
+<canvas id="c" aria-label="Widok gry"></canvas>
+<div class="hud" id="zad"><div id="cel"></div><div id="pod"></div></div>
+<div class="hud" id="kropka"></div><div class="hud dr" id="galka"><i></i></div><div class="hud dr" id="dl"><i></i></div><div class="hud dr" id="dp"><i></i></div>
+<div class="hud" id="znak" hidden><div><b id="zn1"></b><span id="zn2"></span></div></div><canvas class="hud" id="tarcza" width="180" height="180" hidden aria-label="Odległość łopat od przeszkód"></canvas>
+<div class="hud" id="dane"><div><b id="hV"></b><span>kt</span></div><div><b id="hH"></b><span>ft nad ziemią</span></div><div><b id="hS"></b><span>ft/min</span></div><div><b id="hK"></b><span>kurs</span></div><div><b id="hT"></b><span>% mocy</span></div><div><b id="hN"></b><span>% obrotów</span></div></div>
+<div class="hud" id="napis" role="status"></div><div class="hud" id="info" role="status"></div><div class="hud" id="fps" hidden></div>
+<div class="hud" id="guz"><button id="akcja2"></button><button id="akcja"></button></div><div class="hud" id="pas"></div>
+<button class="hud" id="ust">Tablet</button><div id="czarne"></div>
+<div id="start"><h1>ECEK <br>THE GAME</h1><p>Dyżur w bazie śmigłowca w Łodzi. Odbierz wezwanie, obejdź EC135, poleć po pacjenta i zawieź go do szpitala.</p>
+<button id="wejdz" disabled>Wczytuję</button><div id="tor"><div id="pasek"></div></div><div id="proc">Łączę</div></div>
+<div id="tablet" role="dialog" aria-label="Tablet"><div><div id="tn" role="tablist"><button data-z="lot" role="tab">Nowy lot</button><button data-z="mapa" role="tab">Mapa</button><button data-z="syt" role="tab">Sytuacja</button><button data-z="war" role="tab">Warunki</button><button data-z="ster" role="tab">Sterowanie</button><button id="wroc">Zamknij</button></div>
+<section data-s="lot"><h2>Wybierz zadanie</h2><div class="ml"><button data-m="HEMS"><b>Dyżur HEMS</b><span>Wezwanie do zdarzenia, lądowanie w terenie, pacjent, szpital</span></button><button data-m="TRANSPORT"><b>Transport</b><span>Pacjent z jednego szpitala do drugiego</span></button><button data-m="LOT"><b>Lot swobodny</b><span>Bez zadania. Cel wskażesz na mapie</span></button><button data-m="PC"><b>Sprawdzian PC</b><span>Zawis, obrót, krąg i lądowanie w punkt</span></button><button data-m="TECH"><b>Lot techniczny</b><span>Oblot po obsłudze maszyny</span></button></div></section>
+<section data-s="mapa" class="mp" hidden><canvas id="mapa" aria-label="Mapa okolicy"></canvas><div class="mk"><button id="mP" aria-label="Przybliż">+</button><button id="mM" aria-label="Oddal">−</button></div></section>
+<section data-s="syt" hidden><h2>Sytuacja</h2><dl id="sytL"></dl><h2>Radio</h2><div id="dzien"></div></section>
+<section data-s="war" hidden><h2>Pora dnia</h2><div class="rz"><button data-t="">Zegar systemowy</button><button data-t="07:40">Świt</button><button data-t="12:00">Południe</button><button data-t="15:20">Zachód</button><button data-t="22:00">Noc</button></div><h2>Śnieg na ziemi</h2><div class="rz"><button data-n="">Nie ma</button><button data-n="1">Leży</button></div><h2>Chmury</h2><div class="rz"><button data-c="">Mało</button><button data-c=".6">Średnio</button><button data-c=".95">Pełne</button></div><h2>Jakość grafiki</h2><div class="rz"><button data-q="niska">Niska</button><button data-q="srednia">Średnia</button><button data-q="wysoka">Wysoka</button></div><p style="font-size:16px;color:#b9c6e2;margin-top:6px">Zmiana jakości wczytuje grę od nowa</p><button class="pr" id="bkam">Kamera nasobna</button><button class="pr" id="bdz">Napraw dźwięk</button><button class="pr" id="bfps">Licznik klatek</button><p id="dzst" style="font-size:16px;color:#b9c6e2;margin-top:6px"></p></section>
+<section data-s="ster" hidden><h2>Dotyk</h2><table><tr><td>Pieszo</td><td>Lewy kciuk chodzi, prawy rozgląda się. Na dworze pełne wychylenie to bieg</td></tr><tr><td>Lewy drążek</td><td>Góra i dół: moc, czyli wznoszenie i opadanie. Na boki: obrót</td></tr><tr><td>Prawy drążek</td><td>Do przodu przyspiesza, do tyłu hamuje, na boki przechyla</td></tr><tr><td>Reszta ekranu</td><td>Rozglądanie się</td></tr><tr><td>Dwa palce</td><td>Rozsuń, żeby przybliżyć, zsuń, żeby oddalić</td></tr></table><h2>Ręczny rozruch</h2><table><tr><td>1. Hangar</td><td>Wsiądź i dotknij „Zegary i silniki”. Włącz BAT MSTR, platforma wywiezie maszynę na zewnątrz</td></tr><tr><td>2. Panel górny</td><td>Dotykaj przełączników. Niebieski pierścień pokazuje następny</td></tr><tr><td>3. Silniki</td><td>FADEC I i II, ENG I na IDLE, potem ENG II. Górna połowa dźwigni przestawia w górę, dolna w dół</td></tr><tr><td>4. FLIGHT</td><td>Wyłącz PRIME I i II, a po znaku ratownika daj obie dźwignie na FLIGHT</td></tr><tr><td>Autostart</td><td>Przycisk „Rozruch” zrobi to wszystko sam, od dowolnego miejsca</td></tr></table><h2>Klawiatura</h2><table><tr><td>W S A D</td><td>Chodzenie, w locie drążek</td></tr><tr><td>Shift, Ctrl</td><td>Moc w górę i w dół</td></tr><tr><td>Q, E</td><td>Obrót w locie. Pieszo E używa</td></tr><tr><td>Z</td><td>Autopilot: start, przelot i lądowanie na celu</td></tr><tr><td>F5, F6</td><td>Rozruch i wyłączenie silników</td></tr><tr><td>Kółko myszy</td><td>Płynne przybliżanie</td></tr><tr><td>V</td><td>Widok z kokpitu albo z zewnątrz</td></tr><tr><td>G</td><td>Wysiadanie</td></tr><tr><td>4, 5, 6</td><td>Zegary i silniki, panel górny, konsola. Myszą klikasz przełączniki</td></tr><tr><td>1 2 3</td><td>Wybór lądowiska A, B, C</td></tr><tr><td>L, N, M</td><td>Reflektor, pomiń czekanie, tablet</td></tr></table><p style="font-size:16px;margin-top:14px"><a href="CREDITS.txt" target="_blank" style="color:#b9c6e2">Autorzy modeli i licencje</a></p></section></div></div>
+<script>if(matchMedia("(pointer:coarse)").matches||/dotyk/.test(location.search))document.body.classList.add("dotyk")</script>
+<script type="module" src="ecek.js?v=9bbae7dc"></script>
+</body></html>
