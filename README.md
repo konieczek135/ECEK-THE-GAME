@@ -1,6 +1,6 @@
 # ECEK: THE GAME
 
-Zostań pilotem HEMS! Dyżur w bazie śmigłowca EC135 w Łodzi, prosto w przeglądarce: wezwanie, obchód maszyny, rozruch według checklisty, lot, lądowanie w terenie i transport pacjenta do szpitala.
+Zostań pilotem HEMS! Dyżur w bazie śmigłowca EC135 pod Krakowem, prosto w przeglądarce: wezwanie, obchód maszyny, rozruch według checklisty, lot, lądowanie w terenie i transport pacjenta do szpitala.
 
 **Zagraj:** https://konieczek135.github.io/ECEK-THE-GAME/
 
