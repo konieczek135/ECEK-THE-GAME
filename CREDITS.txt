@@ -31,3 +31,10 @@ Położenie szpitali i lotniska: OpenStreetMap (ODbL, © współtwórcy OpenStre
 Helm strazacki: "Zedfighter Helmet" by somacruznt, https://sketchfab.com/3d-models/zedfighter-helmet-294f42b1f51341b7ad1bcebc498224ee, CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/), zmieniona tekstura
 Centrum Lodzi (obrysy i wysokosci budynkow, ulice, zielen, drzewa): (c) wspoltworcy OpenStreetMap, licencja ODbL 1.0, https://www.openstreetmap.org/copyright
   pobrane z https://github.com/mikita672/cool-lodz-app oraz przebiegi tras z https://github.com/qbx-tt/gtfs-lodz-suburban; przetworzona baza to plik z/lodz.bin (udostepniona na ODbL 1.0)
+
+Mapa "Krakow i Tatry" (plik z/kt.bin i js/kt_dane.js, baza danych udostepniona na ODbL 1.0), przetworzona: uproszczona, a srodkowa czesc trasy skrocona na potrzeby gry
+  budynki, ulice, zielen, drogi, szlaki, potoki, stawy i pokrycie terenu: (c) wspoltworcy OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright
+    pobrane przez https://github.com/LukSoFly/krakow-map, https://github.com/koderhack/krakopolis, https://github.com/GISBoost/mapy-analizy, https://github.com/lubod/hikemaker, https://github.com/marcinbator/tatra_heightmap
+  rzezba Tatr: DMR 5.0, (c) UGKK SR (Urad geodezie, kartografie a katastra Slovenskej republiky), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ oraz Terrain Tiles (Mapzen/AWS, https://registry.opendata.aws/terrain-tiles/; m.in. SRTM, NASA/USGS), przetworzone i wyostrzone
+  przebieg glownych ulic Krakowa: rozklady GTFS Zarzadu Transportu Publicznego w Krakowie
+  rzezba Krakowa jest przyblizona na podstawie znanych wysokosci punktow
