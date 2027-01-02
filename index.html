@@ -74,6 +74,7 @@ table{border-collapse:collapse;font-size:17px;width:100%}td{padding:4px 12px 4px
 :where(.pion) #guz{bottom:calc(max(22px,var(--sb)) + 150px)}:where(.pion).smig #napis{bottom:auto;top:calc(var(--st) + 236px)}:where(.pion).smig #info{bottom:auto;top:46%!important}:where(.pion).smig #pas{bottom:auto;top:58%;transform:translate(-50%,0)}:where(.pion) #zad{max-width:calc(var(--vw)*60)}
 :where(.niski) #start{gap:8px;padding-bottom:max(16px,var(--sb))}:where(.niski) #start h1{font-size:54px}:where(.niski) #start h1 br{display:none}:where(.niski) #start p{font-size:17px}:where(.niski) #wejdz{min-height:48px;font-size:22px;padding:8px 26px}:where(.niski) #napis{font-size:17px;max-width:calc(var(--vw)*46)}:where(.niski) #cel{font-size:23px}:where(.niski) #pod{font-size:15px}:where(.niski) #zad{max-width:calc(var(--vw)*36)}:where(.niski) #pas button{min-height:42px;padding:4px 12px;font-size:17px}:where(.niski) #dane b{font-size:19px}:where(.niski) #tn button{min-height:44px}:where(.niski) #info{bottom:128px}:where(.niski) #guz{bottom:122px}:where(.niski) #tarcza{width:96px;height:96px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body.insp #guz{bottom:max(18px,var(--sb))!important}body.insp #info{bottom:calc(max(18px,var(--sb)) + 66px)!important}
 /* telefon pionowo: odczyty w dwoch rzedach u gory, radio pod nimi, przyciski tuz nad drazkami */
 .pion.waski #zad{max-width:calc(100% - 130px)}.pion.waski.smig #cel{font-size:23px}.pion.waski.smig #pod{font-size:15px;line-height:1.2}
 .pion.waski #dane{left:max(14px,var(--sl));right:max(14px,var(--sr));top:calc(max(14px,var(--st)) + 82px);grid-template-columns:repeat(3,auto 1fr);gap:0 6px;line-height:1.2}.pion.waski #dane b{font-size:20px}.pion.waski #dane span{font-size:14px;white-space:nowrap}
@@ -116,5 +117,5 @@ window.EKR = ( () => {
 	const E = { w: innerWidth, h: innerHeight, licz() { E.w = innerWidth; E.h = innerHeight; b.classList.toggle( "pion", E.h > E.w ); b.classList.toggle( "niski", E.h <= 460 ); b.classList.toggle( "waski", E.w <= 480 ); b.style.setProperty( "--vw", E.w / 100 + "px" ); }, x: e => e.clientX, y: e => e.clientY }; E.licz(); addEventListener( "resize", E.licz ); return E;
 } )();
 </script>
-<script type="module" src="ecek.js?v=534ec4ce"></script>
+<script type="module" src="ecek.js?v=809433cb"></script>
 </body></html>
